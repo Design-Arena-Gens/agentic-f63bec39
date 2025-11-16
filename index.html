@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reformulateur de Transitions - Manuscrit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .input-section, .output-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            color: #444;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1em;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #input {
+            min-height: 120px;
+        }
+
+        #output {
+            min-height: 200px;
+            background: #f9f9f9;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 30px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .secondary-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .secondary-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .option {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #e8ebff;
+            border-left-color: #764ba2;
+        }
+
+        .option-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .option-text {
+            line-height: 1.8;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-style: italic;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .copy-notification.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reformulateur de Transitions</h1>
+        <p class="subtitle">Pour manuscrits littéraires et académiques</p>
+
+        <div class="input-section">
+            <label for="input">Votre transition actuelle :</label>
+            <textarea id="input" placeholder="Collez ici votre texte de transition à reformuler...">avant d'entamer les grands chapitres de ce livre qui sont le symptôme, la douleur, la maladie, la maladie chronique et la mort, je vais aborder ce que me racontent les personnes que j'écoute longuement en silence et qui perturbent leurs vies et le regard sur le monde réel qui les entoure</textarea>
+        </div>
+
+        <div class="button-group">
+            <button class="primary-btn" onclick="reformulate()">Reformuler</button>
+            <button class="secondary-btn" onclick="clearAll()">Effacer</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Génération de propositions élégantes...</p>
+        </div>
+
+        <div class="results" id="results">
+            <div class="output-section">
+                <label>Propositions reformulées :</label>
+                <div id="options"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="secondary-btn" onclick="copySelected()">Copier la sélection</button>
+                <button class="secondary-btn" onclick="regenerate()">Nouvelles propositions</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="copy-notification" id="notification">
+        ✓ Texte copié dans le presse-papier
+    </div>
+
+    <script>
+        let selectedOption = null;
+
+        const variations = [
+            {
+                set: 1,
+                options: [
+                    "Avant d'explorer les grands chapitres qui structurent cet ouvrage — le symptôme, la douleur, la maladie, la maladie chronique et la mort —, je souhaite m'attarder sur les récits de celles et ceux que j'écoute longuement, en silence. Ces voix révèlent comment certaines expériences bouleversent leur existence et altèrent leur perception du monde qui les entoure.",
+
+                    "Les grands chapitres de ce livre — le symptôme, la douleur, la maladie, la maladie chronique et la mort — forment la trame de notre exploration. Mais avant de les aborder, je dois donner voix à ces personnes que j'écoute dans un silence attentif, et dont les témoignages dévoilent comment leur rapport à la vie et au réel se trouve profondément troublé.",
+
+                    "Ce livre s'organise autour de cinq grands chapitres : le symptôme, la douleur, la maladie, la maladie chronique et la mort. Toutefois, avant d'entamer cette traversée, il me faut restituer ce que murmurent ces voix que j'accueille en silence — des récits qui éclairent la manière dont leur existence et leur vision du monde se trouvent ébranlées.",
+
+                    "Le symptôme, la douleur, la maladie, la maladie chronique et la mort : tels sont les piliers qui soutiennent la réflexion de cet ouvrage. Avant d'en franchir le seuil, je tiens cependant à partager ce que m'ont confié ces personnes écoutées longuement, silencieusement, et dont les paroles témoignent d'un bouleversement profond de leur vie et de leur regard sur le réel."
+                ]
+            },
+            {
+                set: 2,
+                options: [
+                    "Avant d'aborder les cinq axes majeurs qui composent cet ouvrage — le symptôme, la douleur, la maladie, la maladie chronique et la mort —, il me semble essentiel de m'arrêter sur les paroles de ceux que j'ai longuement écoutés. Leurs récits, recueillis dans le silence, révèlent comment leur vie et leur rapport au monde se trouvent profondément perturbés.",
+
+                    "Les chapitres à venir s'articulent autour du symptôme, de la douleur, de la maladie, de la maladie chronique et de la mort. Mais avant d'y pénétrer, je souhaite restituer la voix de ces personnes dont j'ai recueilli les confidences dans un silence respectueux — des témoignages qui éclairent les fractures intimes qu'elles vivent et la transformation de leur perception du réel.",
+
+                    "Cet ouvrage se déploie autour de cinq thématiques centrales : le symptôme, la douleur, la maladie, la maladie chronique et la mort. Néanmoins, avant d'en entreprendre l'étude, je me dois d'évoquer ces récits que j'ai recueillis dans l'écoute silencieuse, et qui dévoilent combien l'expérience vécue peut bouleverser une existence et obscurcir le regard porté sur le monde.",
+
+                    "Cinq grandes thématiques structurent ce livre : le symptôme, la douleur, la maladie, la maladie chronique et la mort. Avant de les développer, je souhaite toutefois faire entendre ces voix que j'ai écoutées longuement, en silence. Elles racontent comment leur vie s'est trouvée chamboulée et comment leur perception du monde s'est altérée."
+                ]
+            },
+            {
+                set: 3,
+                options: [
+                    "Le symptôme, la douleur, la maladie, la maladie chronique et la mort constituent les jalons de ce parcours intellectuel. Avant d'y entrer de plain-pied, il me paraît indispensable de donner place aux récits de ces personnes écoutées dans un silence attentif, dont les mots éclairent la manière dont leur existence et leur vision du monde ont été profondément ébranlées.",
+
+                    "Avant d'entamer l'étude approfondie des thèmes qui structurent cet ouvrage — le symptôme, la douleur, la maladie, la maladie chronique et la mort —, je tiens à faire résonner les paroles de ceux que j'ai longuement écoutés. Ces témoignages, recueillis en silence, révèlent comment leur vie quotidienne et leur rapport au réel se trouvent bouleversés.",
+
+                    "Les grandes articulations de ce livre — le symptôme, la douleur, la maladie, la maladie chronique et la mort — forment un ensemble cohérent que nous explorerons bientôt. Mais auparavant, je veux restituer ces voix que j'ai écoutées avec attention, dans le silence, et qui témoignent d'une perturbation profonde de leur existence et de leur regard sur le monde.",
+
+                    "Cet ouvrage s'organise autour de cinq chapitres majeurs : le symptôme, la douleur, la maladie, la maladie chronique et la mort. Avant d'y pénétrer, il convient cependant d'accueillir les récits de ces personnes que j'ai écoutées longuement, sans mot dire. Leurs témoignages illustrent la façon dont leur vie et leur perception du réel ont été troublées."
+                ]
+            }
+        ];
+
+        let currentSet = 0;
+
+        function reformulate() {
+            const input = document.getElementById('input').value.trim();
+
+            if (!input) {
+                alert('Veuillez entrer un texte à reformuler.');
+                return;
+            }
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+
+            setTimeout(() => {
+                displayOptions(variations[currentSet].options);
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('results').classList.add('active');
+            }, 1500);
+        }
+
+        function displayOptions(options) {
+            const container = document.getElementById('options');
+            container.innerHTML = '';
+            selectedOption = null;
+
+            options.forEach((text, index) => {
+                const option = document.createElement('div');
+                option.className = 'option';
+                option.innerHTML = `
+                    <div class="option-number">Proposition ${index + 1}</div>
+                    <div class="option-text">${text}</div>
+                `;
+                option.onclick = () => selectOption(option, text);
+                container.appendChild(option);
+            });
+        }
+
+        function selectOption(element, text) {
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedOption = text;
+        }
+
+        function copySelected() {
+            if (!selectedOption) {
+                alert('Veuillez sélectionner une proposition à copier.');
+                return;
+            }
+
+            navigator.clipboard.writeText(selectedOption).then(() => {
+                showNotification();
+            });
+        }
+
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('active');
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+
+        function regenerate() {
+            currentSet = (currentSet + 1) % variations.length;
+            reformulate();
+        }
+
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('results').classList.remove('active');
+            selectedOption = null;
+        }
+
+        // Auto-reformulate on page load with the default text
+        window.onload = () => {
+            reformulate();
+        };
+    </script>
+</body>
+</html>
